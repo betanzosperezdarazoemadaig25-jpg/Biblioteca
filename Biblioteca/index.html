@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Escolar</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>📚 Biblioteca Escolar</h1>
+    <p>Un espacio para aprender, leer y crear</p>
+</header>
+
+<nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#registrar">Registrar visita</a>
+    <a href="#visitas">Ver visitas</a>
+    <a href="backlog.html">Product Backlog</a>
+</nav>
+
+<main>
+
+<section id="inicio" class="bienvenida">
+    <h2>Bienvenido a la Biblioteca Escolar</h2>
+    <p>
+        Registra tu visita a la biblioteca y selecciona
+        la actividad que realizarás durante tu estancia.
+    </p>
+</section>
+
+<section id="registrar" class="panel">
+
+    <h2>📝 Registro de visita</h2>
+
+    <form id="formulario">
+
+        <label for="nombre">Nombre del alumno:</label>
+        <input
+            type="text"
+            id="nombre"
+            placeholder="Escribe tu nombre completo"
+            required
+        >
+
+        <label for="motivo">Motivo de visita:</label>
+
+        <select id="motivo" required>
+            <option value="">Selecciona el motivo de tu visita</option>
+            <option value="Uso de computadora">
+                💻 Uso de computadora
+            </option>
+            <option value="Leer un libro">
+                📖 Leer un libro
+            </option>
+            <option value="Uso de las mesas para actividades">
+                ✏️ Uso de las mesas para realizar alguna actividad
+            </option>
+        </select>
+
+        <button type="submit">Registrar visita</button>
+
+    </form>
+
+</section>
+
+<section id="visitas">
+
+    <h2>👥 Registro de alumnos</h2>
+
+    <input
+        type="text"
+        id="buscador"
+        placeholder="🔍 Buscar alumno..."
+    >
+
+    <select id="filtro">
+        <option value="Todos">Todos los motivos</option>
+        <option value="Uso de computadora">Uso de computadora</option>
+        <option value="Leer un libro">Leer un libro</option>
+        <option value="Uso de las mesas para actividades">
+            Uso de las mesas
+        </option>
+    </select>
+
+    <div id="listaVisitas" class="contenedor"></div>
+
+</section>
+
+</main>
+
+<footer>
+    <p>
+        Biblioteca Escolar © 2026 |
+        Proyecto escolar con HTML, CSS y JavaScript
+    </p>
+</footer>
+
+<script>
+
+// Obtener registros guardados
+let visitas = JSON.parse(localStorage.getItem("visitas")) || [];
+
+// Elementos HTML
+const formulario = document.getElementById("formulario");
+const lista = document.getElementById("listaVisitas");
+const buscador = document.getElementById("buscador");
+const filtro = document.getElementById("filtro");
+
+// Registrar visita
+formulario.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const visita = {
+        id: Date.now(),
+        nombre: document.getElementById("nombre").value.trim(),
+        motivo: document.getElementById("motivo").value,
+        fecha: new Date().toLocaleDateString("es-MX"),
+        hora: new Date().toLocaleTimeString("es-MX")
+    };
+
+    visitas.push(visita);
+
+    guardarVisitas();
+
+    formulario.reset();
+
+    mostrarVisitas();
+
+    alert("¡Visita registrada correctamente! Bienvenido a la biblioteca.");
+
+});
+
+// Guardar registros
+function guardarVisitas() {
+
+    localStorage.setItem("visitas", JSON.stringify(visitas));
+
+}
+
+// Mostrar visitas
+function mostrarVisitas() {
+
+    lista.innerHTML = "";
+
+    const texto = buscador.value.toLowerCase();
+    const motivoSeleccionado = filtro.value;
+
+    const resultados = visitas.filter(visita => {
+
+        const coincideNombre =
+            visita.nombre.toLowerCase().includes(texto);
+
+        const coincideMotivo =
+            motivoSeleccionado === "Todos" ||
+            visita.motivo === motivoSeleccionado;
+
+        return coincideNombre && coincideMotivo;
+
+    });
+
+    if (resultados.length === 0) {
+
+        lista.innerHTML = "<p>No hay visitas registradas.</p>";
+        return;
+
+    }
+
+    resultados.slice().reverse().forEach(visita => {
+
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "tarjeta";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = "👤 " + visita.nombre;
+
+        const motivo = document.createElement("p");
+        motivo.textContent = "Motivo: " + visita.motivo;
+
+        const fecha = document.createElement("p");
+        fecha.textContent = "Fecha: " + visita.fecha;
+
+        const hora = document.createElement("p");
+        hora.textContent = "Hora de entrada: " + visita.hora;
+
+        const eliminar = document.createElement("button");
+        eliminar.textContent = "Eliminar registro";
+
+        eliminar.addEventListener("click", function() {
+
+            if (confirm("¿Deseas eliminar este registro?")) {
+
+                visitas = visitas.filter(
+                    item => item.id !== visita.id
+                );
+
+                guardarVisitas();
+                mostrarVisitas();
+
+            }
+
+        });
+
+        tarjeta.append(
+            titulo,
+            motivo,
+            fecha,
+            hora,
+            eliminar
+        );
+
+        lista.appendChild(tarjeta);
+
+    });
+
+}
+
+// Buscar alumnos
+buscador.addEventListener("input", mostrarVisitas);
+
+// Filtrar motivos
+filtro.addEventListener("change", mostrarVisitas);
+
+// Mostrar registros al abrir
+mostrarVisitas();
+
+</script>
+
+</body>
+</html>
